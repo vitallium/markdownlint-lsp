@@ -114,6 +114,21 @@ describe("Markdownlint Language Server", () => {
 			);
 		});
 
+		it("should link diagnostic codes to rule documentation", async () => {
+			const uri = createTestDocumentUri("test-code-description.md");
+			const content = "#No space after hash\n";
+
+			await client.openTextDocument(uri, content);
+			const { diagnostics: publishedDiagnostics } =
+				await client.waitForDiagnostics(uri);
+
+			const diagnostic = publishedDiagnostics.find((d) => d.code === "MD018");
+			expect(diagnostic).to.exist;
+			expect(diagnostic.codeDescription?.href).to.match(
+				/^https:\/\/github\.com\/DavidAnson\/markdownlint\/blob\/v[\d.]+\/doc\/md018\.md$/,
+			);
+		});
+
 		it("should provide diagnostic source", async () => {
 			const uri = createTestDocumentUri("test-source.md");
 			const content = "# Heading\n\n\n\nToo many blank lines\n";

@@ -106,6 +106,7 @@ describe("Custom rules", function () {
 		await client.openTextDocument(uri, content);
 		const diagnostics = await client.waitForDiagnosticsArray(uri);
 		return {
+			diagnostics,
 			codes: diagnostics.map((diagnostic) => diagnostic.code),
 			logs: client.logMessages.slice(beforeMessages),
 		};
@@ -190,6 +191,21 @@ describe("Custom rules", function () {
 		expect(codes).to.include("MD025");
 		expect(codes).to.include("no-todo");
 		expect(codes.filter((code) => code === "mdit-heading")).to.have.lengthOf(2);
+	});
+
+	it("omits codeDescription for custom rules without an information URL", async () => {
+		await write(
+			"no-information/.markdownlint-cli2.jsonc",
+			JSON.stringify({ customRules: ["../rules/no-todo.cjs"] }),
+		);
+
+		const { diagnostics } = await lintIn(trustedClient, "no-information");
+		const custom = diagnostics.find((d) => d.code === "no-todo");
+		const builtIn = diagnostics.find((d) => d.code === "MD025");
+
+		expect(custom).to.exist;
+		expect(custom).to.not.have.property("codeDescription");
+		expect(builtIn?.codeDescription?.href).to.match(/\/doc\/md025\.md$/);
 	});
 
 	it("loads custom rules from packages and flattens arrays", async () => {
