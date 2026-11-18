@@ -84,6 +84,36 @@ describe("Markdownlint Language Server", () => {
 			expect(diagnostic.range.start.line).to.equal(0);
 		});
 
+		it("should include error detail in diagnostic messages", async () => {
+			const uri = createTestDocumentUri("test-error-detail.md");
+			const content = "# Heading\n\n\n\nToo many blank lines\n";
+
+			await client.openTextDocument(uri, content);
+			const { diagnostics: publishedDiagnostics } =
+				await client.waitForDiagnostics(uri);
+
+			const diagnostic = publishedDiagnostics.find((d) => d.code === "MD012");
+			expect(diagnostic).to.exist;
+			expect(diagnostic.message).to.equal(
+				"MD012/no-multiple-blanks: Multiple consecutive blank lines [Expected: 1; Actual: 2]",
+			);
+		});
+
+		it("should include error context in diagnostic messages", async () => {
+			const uri = createTestDocumentUri("test-error-context.md");
+			const content = "#No space after hash\n";
+
+			await client.openTextDocument(uri, content);
+			const { diagnostics: publishedDiagnostics } =
+				await client.waitForDiagnostics(uri);
+
+			const diagnostic = publishedDiagnostics.find((d) => d.code === "MD018");
+			expect(diagnostic).to.exist;
+			expect(diagnostic.message).to.equal(
+				'MD018/no-missing-space-atx: No space after hash on atx style heading [Context: "#No space after hash"]',
+			);
+		});
+
 		it("should provide diagnostic source", async () => {
 			const uri = createTestDocumentUri("test-source.md");
 			const content = "# Heading\n\n\n\nToo many blank lines\n";
