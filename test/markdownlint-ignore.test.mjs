@@ -1,14 +1,13 @@
-import * as fs from "node:fs/promises";
+import fs from "node:fs/promises";
 import os from "node:os";
-import * as path from "node:path";
-import { fileURLToPath } from "node:url";
+import path from "node:path";
 import { expect } from "chai";
 import { after, before, describe, it } from "mocha";
 import { IgnorePatternSet } from "../lib/ignore-pattern-set.mjs";
 import { loadMarkdownlintIgnoreEntries } from "../lib/markdownlint-ignore.mjs";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __filename = import.meta.filename;
+const __dirname = import.meta.dirname;
 
 describe("markdownlint-ignore", () => {
 	const baseDir = path.join(__dirname, "fixtures", "temp-markdownlintignore");

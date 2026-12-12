@@ -43,12 +43,15 @@ describe("WorkspaceContext configuration cache", () => {
 			fs.readFile = (file, encoding, callback) => {
 				originalReadFile(file, encoding, (error, content) => {
 					if (file === configPath && !releaseRead) {
-						if (error) reject(error);
 						releaseRead = () => {
 							releaseRead = () => {};
 							callback(error, content);
 						};
-						resolve();
+						if (error) {
+							reject(error);
+						} else {
+							resolve();
+						}
 					} else {
 						callback(error, content);
 					}

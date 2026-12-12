@@ -1,5 +1,6 @@
 import { expect } from "chai";
 import { after, before, describe, it } from "mocha";
+import { PositionEncodingKind } from "vscode-languageserver/node";
 import { TestLanguageClient } from "./helpers.mjs";
 
 describe("Position Encoding Negotiation", () => {
@@ -9,7 +10,10 @@ describe("Position Encoding Negotiation", () => {
 		client = new TestLanguageClient({
 			capabilities: {
 				general: {
-					positionEncodings: ["utf-8", "utf-16"],
+					positionEncodings: [
+						PositionEncodingKind.UTF8,
+						PositionEncodingKind.UTF16,
+					],
 				},
 			},
 		});
@@ -21,6 +25,8 @@ describe("Position Encoding Negotiation", () => {
 	});
 
 	it("should prefer UTF-16 when supported", () => {
-		expect(client.capabilities.positionEncoding).to.equal("utf-16");
+		expect(client.capabilities.positionEncoding).to.equal(
+			PositionEncodingKind.UTF16,
+		);
 	});
 });

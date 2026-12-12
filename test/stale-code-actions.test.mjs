@@ -1,4 +1,4 @@
-import * as fs from "node:fs/promises";
+import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -33,8 +33,9 @@ describe("Code action document versions", () => {
 					await fs.access(marker(name, number));
 					return;
 				} catch {
-					if (Date.now() > deadline)
+					if (Date.now() > deadline) {
 						throw new Error(`Missing ${name}-${number}`);
+					}
 					await delay(10);
 				}
 			}
@@ -61,7 +62,9 @@ describe("Code action document versions", () => {
 			try {
 				await fs.access(marker("started", 3));
 				thirdStarted = true;
-			} catch {}
+			} catch {
+				// The third validation has not written its marker yet.
+			}
 			expect(thirdStarted).to.equal(false);
 			await fs.writeFile(marker("release", 2), "");
 			await waitForMarker("started", 3);
@@ -110,7 +113,9 @@ export default { default: false, MD018: true };
 				rawClient.onNotification(
 					"textDocument/publishDiagnostics",
 					(report) => {
-						if (report.uri === uri) reports.push(report);
+						if (report.uri === uri) {
+							reports.push(report);
+						}
 					},
 				);
 				await client.openTextDocument(uri, "#Bad\n");
@@ -120,7 +125,9 @@ export default { default: false, MD018: true };
 						await fs.access(started);
 						break;
 					} catch {
-						if (Date.now() > deadline) throw new Error("Config did not load");
+						if (Date.now() > deadline) {
+							throw new Error("Config did not load");
+						}
 						await delay(10);
 					}
 				}

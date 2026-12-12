@@ -1,4 +1,4 @@
-import * as fs from "node:fs/promises";
+import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, it } from "mocha";
 import { TestLanguageClient } from "./helpers.mjs";
 
 describe("Watcher registration", function () {
-	this.timeout(10000);
+	this.timeout(10_000);
 	let tempDir;
 	let client;
 
@@ -97,6 +97,8 @@ async function until(predicate, timeout = 5000) {
 		if (Date.now() > deadline) {
 			throw new Error("Timed out waiting for condition");
 		}
-		await new Promise((resolve) => setTimeout(resolve, 20));
+		await new Promise((resolve) => {
+			setTimeout(resolve, 20);
+		});
 	}
 }

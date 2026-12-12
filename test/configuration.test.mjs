@@ -1,16 +1,16 @@
-import * as fs from "node:fs/promises";
-import * as path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { expect } from "chai";
 import { after, afterEach, before, describe, it } from "mocha";
 import { loadConfig } from "../lib/config.mjs";
 import { TestLanguageClient } from "./helpers.mjs";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __filename = import.meta.filename;
+const __dirname = import.meta.dirname;
 
 describe("Configuration Loading", function () {
-	this.timeout(10000);
+	this.timeout(10_000);
 
 	let client;
 	let tempDir;

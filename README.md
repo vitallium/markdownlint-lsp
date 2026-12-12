@@ -1,7 +1,7 @@
 # markdownlint-lsp
 
 > ✨ **This project was entirely vibe coded!** ✨
-> 
+>
 > _No formal planning was harmed in the making of this LSP server. Pure vibes only._
 
 [![npm version](https://img.shields.io/npm/v/markdownlint-lsp)](https://www.npmjs.com/package/markdownlint-lsp)
@@ -84,9 +84,9 @@ Save this as `.markdownlint-cli2.jsonc` in your workspace root:
 ```jsonc
 {
 	"config": {
-		"MD013": false
+		"MD013": false,
 	},
-	"ignores": ["dist", "coverage"]
+	"ignores": ["dist", "coverage"],
 }
 ```
 

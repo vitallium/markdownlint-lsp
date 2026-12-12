@@ -1,17 +1,23 @@
 import { expect } from "chai";
 import { describe, it } from "mocha";
+import { PositionEncodingKind } from "vscode-languageserver/node";
 import { DocumentRuntime } from "../lib/document-runtime.mjs";
 import { PositionCodec } from "../lib/position-codec.mjs";
 
+const range = (line, start, end) => ({
+	start: { line, character: start },
+	end: { line, character: end },
+});
+
 describe("Sequential content change conversion", () => {
-	for (const encoding of ["utf-8", "utf-32", "utf-16"]) {
+	for (const encoding of [
+		PositionEncodingKind.UTF8,
+		PositionEncodingKind.UTF32,
+		PositionEncodingKind.UTF16,
+	]) {
 		describe(encoding, () => {
-			const character = encoding === "utf-8" ? "é" : "😀";
-			const width = encoding === "utf-32" ? 1 : 2;
-			const range = (line, start, end) => ({
-				start: { line, character: start },
-				end: { line, character: end },
-			});
+			const character = encoding === PositionEncodingKind.UTF8 ? "é" : "😀";
+			const width = encoding === PositionEncodingKind.UTF32 ? 1 : 2;
 
 			const cases = [
 				{

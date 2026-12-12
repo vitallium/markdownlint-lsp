@@ -1,4 +1,4 @@
-import * as fs from "node:fs/promises";
+import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -7,7 +7,7 @@ import { describe, it } from "mocha";
 import { TestLanguageClient } from "./helpers.mjs";
 
 describe("Configuration logs over LSP", function () {
-	this.timeout(10000);
+	this.timeout(10_000);
 
 	for (const trace of ["messages", "verbose"]) {
 		for (const source of [
