@@ -9,6 +9,43 @@ import { TestLanguageClient } from "./helpers.mjs";
 describe("Configuration logs over LSP", function () {
 	this.timeout(10_000);
 
+	for (const filename of [".markdownlint.yaml", ".markdownlint-cli2.jsonc"]) {
+		it(`reports invalid ${filename} without logging source text`, async () => {
+			const root = await fs.mkdtemp(
+				path.join(os.tmpdir(), "markdownlint-lsp-parse-log-"),
+			);
+			const configPath = path.join(root, filename);
+			const uri = pathToFileURL(path.join(root, "test.md")).href;
+			const client = new TestLanguageClient({
+				rootUri: pathToFileURL(root).href,
+			});
+			const marker = "dummy-api-key-parse-log";
+
+			try {
+				await fs.writeFile(configPath, `apiKey: ${marker}\nconfig: [\n`);
+				await client.start();
+				const report = client.waitForDiagnostics(uri);
+				await client.openTextDocument(uri, "#Missing space\n");
+				const { diagnostics } = await report;
+				expect(diagnostics.map(({ code }) => code)).to.include("MD018");
+
+				const logs = client.logMessages
+					.map(({ message }) => message)
+					.join("\n");
+				expect(logs).not.to.include(marker);
+				const warning = client.logMessages.find(
+					({ type, message }) => type === 2 && message.includes(configPath),
+				);
+				expect(warning?.message).to.match(
+					/Invalid YAML at line \d+, column \d+/,
+				);
+			} finally {
+				await client.stop();
+				await fs.rm(root, { recursive: true, force: true });
+			}
+		});
+	}
+
 	for (const trace of ["messages", "verbose"]) {
 		for (const source of [
 			"initialization",
