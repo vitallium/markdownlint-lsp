@@ -1,11 +1,11 @@
 import { spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
-import * as path from "node:path";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { minimatch } from "minimatch";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __filename = import.meta.filename;
+const __dirname = import.meta.dirname;
 
 class MockLanguageClient extends EventEmitter {
 	constructor(options = {}) {
@@ -84,7 +84,7 @@ class MockLanguageClient extends EventEmitter {
 					jsonrpc: "2.0",
 					id: message.id,
 					error: {
-						code: -32601,
+						code: -32_601,
 						message: "Client rejected watcher registration",
 					},
 				});
@@ -258,7 +258,7 @@ class MockLanguageClient extends EventEmitter {
 				if (!headerMatch) {
 					break;
 				}
-				this.contentLength = parseInt(headerMatch[1], 10);
+				this.contentLength = Number.parseInt(headerMatch[1], 10);
 				this.buffer = this.buffer.subarray(headerEnd + 4);
 			}
 
@@ -273,8 +273,9 @@ class MockLanguageClient extends EventEmitter {
 			try {
 				const message = JSON.parse(content.toString("utf8"));
 				this.handleMessage(message);
-			} catch (e) {
-				console.error("Failed to parse message:", e);
+			} catch (error) {
+				// oxlint-disable-next-line no-console -- Keep transport errors visible in test output.
+				console.error("Failed to parse message:", error);
 			}
 		}
 	}
@@ -357,7 +358,9 @@ export class TestLanguageClient {
 	}
 
 	async waitForWatchers(predicate, timeout = 5000) {
-		if (predicate()) return;
+		if (predicate()) {
+			return;
+		}
 		await new Promise((resolve, reject) => {
 			const check = () => {
 				if (predicate()) {
@@ -439,8 +442,6 @@ export class TestLanguageClient {
 				this.#client.diagnosticsSequence) + 1;
 
 		return new Promise((resolve, reject) => {
-			let timeoutId;
-
 			const diagnosticsHandler = (params, sequence) => {
 				if (params.uri === uri && sequence >= minSequence) {
 					clearTimeout(timeoutId);
@@ -452,7 +453,7 @@ export class TestLanguageClient {
 				}
 			};
 
-			timeoutId = setTimeout(() => {
+			const timeoutId = setTimeout(() => {
 				this.#client.diagnosticsHandlers =
 					this.#client.diagnosticsHandlers.filter(
 						(h) => h !== diagnosticsHandler,

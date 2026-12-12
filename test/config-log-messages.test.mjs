@@ -1,4 +1,4 @@
-import * as fs from "node:fs/promises";
+import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -7,7 +7,7 @@ import { after, before, describe, it } from "mocha";
 import { TestLanguageClient } from "./helpers.mjs";
 
 describe("Configuration log messages", function () {
-	this.timeout(10000);
+	this.timeout(10_000);
 
 	let client;
 	let tempDir;

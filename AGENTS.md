@@ -122,14 +122,11 @@ npm start
 ### Code Quality
 
 ```bash
-# Format code with Biome
-npx biome format --write .
+# Check lint and formatting
+pnpm lint
 
-# Check formatting
-npx biome check .
-
-# Run linting
-npx biome lint .
+# Apply safe lint fixes and format
+pnpm lint:fix
 ```
 
 ## LSP Server Implementation Details

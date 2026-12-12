@@ -1,14 +1,14 @@
-import * as fs from "node:fs";
+import fs from "node:fs";
 import os from "node:os";
-import * as path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { expect } from "chai";
 import { after, before, describe, it } from "mocha";
 import { TextDocumentSyncKind } from "vscode-languageserver/node";
 import { createTestDocumentUri, TestLanguageClient } from "./helpers.mjs";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __filename = import.meta.filename;
+const __dirname = import.meta.dirname;
 
 describe("Markdownlint Language Server", () => {
 	let client;

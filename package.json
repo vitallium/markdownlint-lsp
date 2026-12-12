@@ -1,25 +1,41 @@
 {
 	"name": "markdownlint-lsp",
 	"version": "0.11.2",
-	"main": "lib/index.mjs",
-	"type": "module",
-	"author": "Vitaly Slobodin <vitaliy.slobodin@gmail.com>",
-	"license": "MIT",
 	"description": "A Language Server Protocol (LSP) implementation for markdownlint",
 	"keywords": [
-		"markdown",
-		"markdownlint",
+		"language-server",
 		"lsp",
-		"language-server"
+		"markdown",
+		"markdownlint"
 	],
+	"homepage": "https://github.com/vitallium/markdownlint-lsp#readme",
+	"bugs": {
+		"url": "https://github.com/vitallium/markdownlint-lsp/issues"
+	},
+	"license": "MIT",
+	"author": "Vitaly Slobodin <vitaliy.slobodin@gmail.com>",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/vitallium/markdownlint-lsp.git"
 	},
-	"bugs": {
-		"url": "https://github.com/vitallium/markdownlint-lsp/issues"
+	"bin": {
+		"markdownlint-lsp-server": "lib/index.mjs"
 	},
-	"homepage": "https://github.com/vitallium/markdownlint-lsp#readme",
+	"files": [
+		"lib/**/*.mjs"
+	],
+	"type": "module",
+	"main": "lib/index.mjs",
+	"scripts": {
+		"start": "node lib/index.mjs --stdio",
+		"lint": "oxlint && oxfmt --check",
+		"lint:fix": "oxlint --fix && oxfmt",
+		"test": "mocha test/**/*.test.mjs",
+		"test:watch": "mocha test/**/*.test.mjs --watch",
+		"test:server": "mocha test/server.test.mjs",
+		"test:config": "mocha test/configuration.test.mjs",
+		"test:edge": "mocha test/edge-cases.test.mjs"
+	},
 	"dependencies": {
 		"ignore": "^7.0.14",
 		"js-yaml": "^5.5.0",
@@ -31,27 +47,14 @@
 		"vscode-languageserver-textdocument": "^1.0.16"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.3",
+		"@cloudflare/oxlint-config": "^0.2.0",
 		"@types/chai": "^5.2.3",
 		"@types/mocha": "^10.0.10",
 		"chai": "^6.3.0",
-		"mocha": "^12.0.3"
-	},
-	"bin": {
-		"markdownlint-lsp-server": "lib/index.mjs"
-	},
-	"files": [
-		"lib/**/*.mjs"
-	],
-	"scripts": {
-		"start": "node lib/index.mjs --stdio",
-		"lint": "biome check .",
-		"lint:fix": "biome check --write .",
-		"test": "mocha test/**/*.test.mjs",
-		"test:watch": "mocha test/**/*.test.mjs --watch",
-		"test:server": "mocha test/server.test.mjs",
-		"test:config": "mocha test/configuration.test.mjs",
-		"test:edge": "mocha test/edge-cases.test.mjs"
+		"mocha": "^12.0.3",
+		"oxfmt": "^0.82.0",
+		"oxlint": "^1.97.0",
+		"tsrs": "7.1.0-rc.3"
 	},
 	"packageManager": "pnpm@11.18.0"
 }

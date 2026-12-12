@@ -1,4 +1,4 @@
-import * as fs from "node:fs/promises";
+import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -84,7 +84,7 @@ const PACKAGE_RULES = `module.exports = [
 const DOCUMENT = "# One\n\n# Two\n\nTODO: fix this\n";
 
 describe("Custom rules", function () {
-	this.timeout(10000);
+	this.timeout(10_000);
 
 	let tempDir;
 	let trustedClient;

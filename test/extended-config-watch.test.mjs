@@ -1,4 +1,4 @@
-import * as fs from "node:fs/promises";
+import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, it } from "mocha";
 import { TestLanguageClient } from "./helpers.mjs";
 
 describe("Extended configuration watchers", function () {
-	this.timeout(10000);
+	this.timeout(10_000);
 	let tempDir;
 	let root;
 	let client;
@@ -53,8 +53,11 @@ describe("Extended configuration watchers", function () {
 	async function change(file, content, type = 2) {
 		// A real client only delivers events covered by an active registration.
 		expect(client.isWatched(file), `watch coverage for ${file}`).to.equal(true);
-		if (content === null) await fs.unlink(file);
-		else await fs.writeFile(file, content);
+		if (content === null) {
+			await fs.unlink(file);
+		} else {
+			await fs.writeFile(file, content);
+		}
 		const report = client.waitForDiagnostics(uri);
 		await client.sendRawNotification("workspace/didChangeWatchedFiles", {
 			changes: [{ uri: pathToFileURL(file).href, type }],
