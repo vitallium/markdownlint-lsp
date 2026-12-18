@@ -214,8 +214,8 @@ importers:
         version: 1.0.16
     devDependencies:
       '@cloudflare/oxlint-config':
-        specifier: ^0.2.0
-        version: 0.2.0(oxlint@1.97.0)(tsrs@7.1.0-rc.3)
+        specifier: ^0.3.0
+        version: 0.3.0(oxlint@1.97.0)(tsrs@7.1.0-rc.3)
       '@types/chai':
         specifier: ^5.2.3
         version: 5.2.3
@@ -240,8 +240,8 @@ importers:
 
 packages:
 
-  '@cloudflare/oxlint-config@0.2.0':
-    resolution: {integrity: sha512-HENc8yIzCuIPvUyQbX47UKv2kgA26iZt1XRsrlQXayJG6cWmBNlnHXfPy7oNCghqWpTBcbFRdGwsHd1Ahe3zhw==}
+  '@cloudflare/oxlint-config@0.3.0':
+    resolution: {integrity: sha512-Lvfa85b0LU0RSGxsQRBKRJT4OKsYbpyrvbDjebBRlEzZHzm6BlOnCYplUD9Pj9baA10XhKbrzFCkdJaFK8E3Ww==}
     engines: {node: ^22.18.0 || >=24.0.0}
     peerDependencies:
       oxlint: ^1.94.0
@@ -263,8 +263,8 @@ packages:
       eslint:
         optional: true
 
-  '@nkzw/oxlint-config@4.1.0':
-    resolution: {integrity: sha512-uFJxSqD8LPGe+uYVh+EC9BwndUGr3h7+aHQhKcdUANNSV4c1vvRoOqqHUTlML5RnHtvABtapW1ZyY4gkz6sKOA==}
+  '@nkzw/oxlint-config@4.2.1':
+    resolution: {integrity: sha512-I3AV7Bq8Ix4VoOj/u4BdBQOVcpEaKQe/jl/8djZXG5KYLG6/P9/eSQADKinj5NyAL6Eo9DRvU7frJi8jx47t6w==}
     peerDependencies:
       eslint-plugin-perfectionist: ^5.14.0
       oxlint: '>=1.94.0'
@@ -950,9 +950,9 @@ packages:
 
 snapshots:
 
-  '@cloudflare/oxlint-config@0.2.0(oxlint@1.97.0)(tsrs@7.1.0-rc.3)':
+  '@cloudflare/oxlint-config@0.3.0(oxlint@1.97.0)(tsrs@7.1.0-rc.3)':
     dependencies:
-      '@nkzw/oxlint-config': 4.1.0(oxlint@1.97.0)(tsrs@7.1.0-rc.3)
+      '@nkzw/oxlint-config': 4.2.1(oxlint@1.97.0)(tsrs@7.1.0-rc.3)
     optionalDependencies:
       oxlint: 1.97.0
       tsrs: 7.1.0-rc.3
@@ -962,7 +962,7 @@ snapshots:
 
   '@nkzw/eslint-plugin@3.0.0': {}
 
-  '@nkzw/oxlint-config@4.1.0(oxlint@1.97.0)(tsrs@7.1.0-rc.3)':
+  '@nkzw/oxlint-config@4.2.1(oxlint@1.97.0)(tsrs@7.1.0-rc.3)':
     dependencies:
       '@nkzw/eslint-plugin': 3.0.0
       eslint-plugin-no-only-tests: 3.4.0
