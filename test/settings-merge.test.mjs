@@ -165,6 +165,118 @@ ${Array(26).fill("word").join(" ")}
 	});
 });
 
+const change = (client) =>
+	client.sendRawNotification("workspace/didChangeConfiguration", {
+		settings: {},
+	});
+const settings = (enabled) => ({
+	result: [{ config: { default: false, MD018: enabled } }],
+});
+
+describe("Workspace settings refresh", () => {
+	const uri = "untitled:settings.md";
+	const barrier = (client) =>
+		client.requestCodeActions(uri, {
+			start: { line: 0, character: 0 },
+			end: { line: 0, character: 0 },
+		});
+
+	it("serializes changes and waits for the latest settings when opening a document", async () => {
+		const first = Promise.withResolvers();
+		const second = Promise.withResolvers();
+		let pulls = 0;
+		const client = new TestLanguageClient({
+			configurationResponder(reply) {
+				pulls++;
+				if (pulls === 1) {
+					reply(settings(false));
+				} else if (pulls === 2) {
+					first.resolve(reply);
+				} else {
+					second.resolve(reply);
+				}
+			},
+		});
+		try {
+			await client.start();
+			await barrier(client);
+			await change(client);
+			const respond = await first.promise;
+			const report = client.waitForDiagnosticsArray(uri);
+			await client.openTextDocument(uri, "#Heading\n");
+			// Save forces validation without waiting for the edit debounce.
+			await client.sendRawNotification("textDocument/didSave", {
+				textDocument: { uri },
+			});
+			await change(client);
+			await barrier(client);
+			expect(pulls).to.equal(2);
+			respond(settings(false));
+			const finish = await second.promise;
+			finish(settings(true));
+			expect((await report).map(({ code }) => code)).to.deep.equal(["MD018"]);
+		} finally {
+			await client.stop();
+		}
+	});
+
+	it("retains the last good settings after a failed pull and accepts later changes", async () => {
+		const replies = [
+			settings(true),
+			{ error: { code: -32_603, message: "Unavailable" } },
+			settings(false),
+		];
+		const client = new TestLanguageClient({
+			initializationOptions: { config: { default: false } },
+			configurationResponder: (reply) => reply(replies.shift()),
+		});
+		try {
+			await client.start();
+			await client.openTextDocument(uri, "#Heading\n");
+			for (const expected of [["MD018"], ["MD018"], []]) {
+				const diagnostics = await client.waitForDiagnosticsArray(uri);
+				expect(diagnostics.map(({ code }) => code)).to.deep.equal(expected);
+				if (replies.length) {
+					await change(client);
+				}
+			}
+		} finally {
+			await client.stop();
+		}
+	});
+
+	it("reloads files without pulling settings from an unsupported client", async () => {
+		const root = await fs.mkdtemp(
+			fileURLToPath(new URL("./fixtures/temp-refresh-", import.meta.url)),
+		);
+		const file = pathToFileURL(path.join(root, "test.md")).href;
+		const config = path.join(root, ".markdownlint.json");
+		let pulls = 0;
+		const client = new TestLanguageClient({
+			rootUri: pathToFileURL(root).href,
+			capabilities: { workspace: { configuration: false } },
+			configurationResponder(reply) {
+				pulls++;
+				reply({ result: [{}] });
+			},
+		});
+		try {
+			await fs.writeFile(config, '{"default":false}');
+			await client.start();
+			await client.openTextDocument(file, "#Heading\n");
+			expect(await client.waitForDiagnosticsArray(file)).to.deep.equal([]);
+			await fs.writeFile(config, '{"default":false,"MD018":true}');
+			await change(client);
+			const diagnostics = await client.waitForDiagnosticsArray(file);
+			expect(diagnostics.map(({ code }) => code)).to.deep.equal(["MD018"]);
+			expect(pulls).to.equal(0);
+		} finally {
+			await client.stop();
+			await fs.rm(root, { recursive: true, force: true });
+		}
+	});
+});
+
 describe("Initialization Settings ignores", () => {
 	let client;
 

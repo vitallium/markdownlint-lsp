@@ -115,6 +115,12 @@ class MockLanguageClient extends EventEmitter {
 				handler(message.params, this.diagnosticsSequence);
 			}
 		} else if (message.method === "workspace/configuration") {
+			if (this.options.configurationResponder) {
+				this.options.configurationResponder((reply) => {
+					this.sendMessage({ jsonrpc: "2.0", id: message.id, ...reply });
+				});
+				return;
+			}
 			const respond = () => {
 				const { configurationSettings = {} } = this.options;
 				this.sendMessage({
