@@ -2,6 +2,32 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.11.3] - 2026-12-18
+
+### Bug Fixes
+
+- Include error detail and context in diagnostic messages (#57)
+- Omit YAML source text from config warnings (#59)
+- Normalize workspace roots before configuration discovery (#60)
+- Serialize workspace settings refreshes before validation (#63)
+- Preserve config kind when loading .markdownlint/config on Windows (#61)
+
+### Testing
+
+- Distinguish server requests from responses with overlapping IDs (#62)
+
+### Miscellaneous Tasks
+
+- Replace Biome with Oxlint and Oxfmt (#58)
+- Harden checks and simplify the platform matrix (#64)
+- *(deps)* Update pnpm to v12.30.1 (#67)
+- Configure Dependabot for pnpm (#68)
+- *(deps-dev)* Bump oxfmt from 0.82.0 to 0.83.0 (#70)
+- *(deps)* Bump js-yaml from 5.5.0 to 5.6.0 (#72)
+- *(deps-dev)* Bump @cloudflare/oxlint-config from 0.2.0 to 0.3.0 (#73)
+- *(deps)* Bump markdown-it from 15.0.3 to 15.1.0 (#71)
+- *(deps)* Bump glob from 13.0.6 to 13.0.7 (#75)
+
 ## [0.11.2] - 2026-11-28
 
 ### Bug Fixes
