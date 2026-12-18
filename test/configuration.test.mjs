@@ -843,6 +843,35 @@ no-duplicate-heading:
 	});
 
 	describe("RC-style Configuration", () => {
+		it("applies .markdownlint/config as rules alone and alongside CLI2 options", async () => {
+			const root = await prepareTestDir("rc-nested");
+			const docs = path.join(root, "docs");
+			await fs.mkdir(path.join(docs, ".markdownlint"), { recursive: true });
+			await fs.writeFile(
+				path.join(root, ".markdownlint.json"),
+				'{"MD013":false}',
+			);
+			await fs.writeFile(
+				path.join(docs, ".markdownlint", "config"),
+				'{"MD009":true}',
+			);
+			const uri = pathToFileURL(path.join(docs, "test.md")).href;
+
+			expect(await loadConfig(uri, root)).to.deep.equal({
+				config: { MD009: true },
+			});
+
+			// With both files, RC replaces the local CLI2 rules before the parent merge.
+			await fs.writeFile(
+				path.join(docs, ".markdownlint-cli2.jsonc"),
+				'{"fix":true,"config":{"MD041":false}}',
+			);
+			expect(await loadConfig(uri, root)).to.deep.equal({
+				fix: true,
+				config: { MD013: false, MD009: true },
+			});
+		});
+
 		it("should load .markdownlintrc configuration", async () => {
 			const testDir = await prepareTestDir("rc");
 			const configContent = JSON.stringify({
