@@ -1,6 +1,7 @@
+import { PassThrough } from "node:stream";
 import { expect } from "chai";
 import { describe, it } from "mocha";
-import { TestLanguageClient } from "./helpers.mjs";
+import { MockLanguageClient, TestLanguageClient } from "./helpers.mjs";
 
 function frame(message) {
 	const body = Buffer.from(
@@ -15,6 +16,33 @@ function frame(message) {
 		body,
 	]);
 }
+
+describe("Test client message dispatch", () => {
+	for (const id of [1, 0]) {
+		it(`keeps an outgoing request pending when the server also uses id ${id}`, async () => {
+			const client = new MockLanguageClient();
+			client.process = { stdin: new PassThrough() };
+			client.messageId = id - 1;
+			const response = client.sendRequest("shutdown", null);
+			client.handleMessage({
+				jsonrpc: "2.0",
+				id,
+				method: "client/registerCapability",
+				params: {
+					registrations: [
+						{ id: "watch", method: "workspace/didChangeWatchedFiles" },
+					],
+				},
+			});
+			expect(client.registrations.has("watch")).to.equal(true);
+			expect(client.pendingRequests.has(id)).to.equal(true);
+
+			client.handleMessage({ jsonrpc: "2.0", id, result: null });
+			expect(client.pendingRequests.has(id)).to.equal(false);
+			expect(await response).to.equal(null);
+		});
+	}
+});
 
 describe("Test client message framing", () => {
 	for (const fragmented of [false, true]) {
