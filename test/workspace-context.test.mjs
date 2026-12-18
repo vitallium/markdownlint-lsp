@@ -38,6 +38,40 @@ describe("WorkspaceContext configuration cache", () => {
 		return pathToFileURL(path.join(directory, name)).href;
 	}
 
+	for (const source of ["workspaceFolders", "rootUri", "rootPath"]) {
+		it(`loads root package.json for nested files when ${source} has a trailing separator`, async () => {
+			const trailingRoot = root + path.sep;
+			const uri = pathToFileURL(trailingRoot).href;
+			const roots = {
+				workspaceFolders: [{ uri, name: "root" }],
+				rootUri: uri,
+				rootPath: trailingRoot,
+			};
+			workspace.initialize({ [source]: roots[source] });
+			await fs.promises.writeFile(
+				path.join(root, "package.json"),
+				'{"markdownlint-cli2":{"config":{"MD013":false}}}',
+			);
+			expect(workspace.getWorkspaceRootFor(documentUri())).to.equal(root);
+			const options = await workspace.loadDocumentOptions(
+				documentUri(path.join(root, "nested")),
+				false,
+			);
+			expect(options.documentOptions.config).to.deep.equal({ MD013: false });
+		});
+	}
+
+	it("keeps the existing fallback root when a folder URI adds a trailing separator", () => {
+		workspace.updateWorkspaceFolders({
+			removed: [],
+			added: [
+				{ uri: pathToFileURL(path.join(root, "other")).href, name: "other" },
+				{ uri: pathToFileURL(root + path.sep).href, name: "root" },
+			],
+		});
+		expect(workspace.getWorkspaceRootFor("untitled:doc.md")).to.equal(root);
+	});
+
 	function pauseConfigRead(configPath) {
 		return new Promise((resolve, reject) => {
 			fs.readFile = (file, encoding, callback) => {
