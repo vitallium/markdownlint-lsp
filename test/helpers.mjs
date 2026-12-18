@@ -7,7 +7,7 @@ import { minimatch } from "minimatch";
 const __filename = import.meta.filename;
 const __dirname = import.meta.dirname;
 
-class MockLanguageClient extends EventEmitter {
+export class MockLanguageClient extends EventEmitter {
 	constructor(options = {}) {
 		super();
 		this.options = options;
@@ -69,7 +69,7 @@ class MockLanguageClient extends EventEmitter {
 	}
 
 	handleMessage(message) {
-		if (message.id && this.pendingRequests.has(message.id)) {
+		if (message.method === undefined && this.pendingRequests.has(message.id)) {
 			const { resolve, reject } = this.pendingRequests.get(message.id);
 			this.pendingRequests.delete(message.id);
 			if (message.error) {
