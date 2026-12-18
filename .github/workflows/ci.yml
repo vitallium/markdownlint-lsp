@@ -23,11 +23,15 @@ jobs:
 
   test:
     needs: lint
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
 
     strategy:
       matrix:
+        os: [ubuntu-latest]
         node-version: [22.x, 24.x]
+        include:
+          - os: windows-latest
+            node-version: 24.x
 
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -40,3 +44,21 @@ jobs:
           cache: "pnpm"
       - run: pnpm install
       - run: pnpm test
+        if: runner.os != 'Windows'
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        if: runner.os == 'Windows' && github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+      - name: Compare the same stdio test against the PR base
+        if: runner.os == 'Windows' && github.event_name == 'pull_request'
+        working-directory: baseline
+        continue-on-error: true
+        run: |
+          Copy-Item ../test/nested-rc.test.mjs test/
+          pnpm install --frozen-lockfile
+          pnpm exec mocha test/nested-rc.test.mjs
+      - name: Verify nested RC discovery and quick fixes on Windows
+        if: runner.os == 'Windows'
+        run: pnpm exec mocha test/nested-rc.test.mjs
