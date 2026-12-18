@@ -46,6 +46,10 @@ jobs:
             os: ubuntu-latest
             node-version: 24.x
             command: pnpm test
+          - name: Linux / Node.js 26
+            os: ubuntu-latest
+            node-version: 26.x
+            command: pnpm test
           - name: Windows / Node.js 24 / Nested RC
             os: windows-latest
             node-version: 24.x
